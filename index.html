@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XII TKJ 1 — Portal & Direktori Kelas</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: JetBrains Mono & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Inisialisasi Tema Gelap / Terang sebelum render -->
+    <script>
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('tkj_portal_theme_v4');
+                if (savedTheme === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.25s ease-out forwards;
+        }
+        .blueprint-bg {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .blueprint-bg {
+            background-image: radial-gradient(rgba(56, 189, 248, 0.11) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="bg-stone-100 dark:bg-zinc-950 blueprint-bg text-zinc-900 dark:text-zinc-100 antialiased selection:bg-sky-500 selection:text-white transition-colors duration-200 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-2rem)] sm:max-w-sm"></div>
+
+    <!-- 1. TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 gap-2">
+
+                <!-- Brand / Logo Kelas -->
+                <div onclick="openLogoModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLogoModal()" class="flex items-center gap-2.5 sm:gap-3 group cursor-pointer min-w-0">
+                    <div id="classLogoContainer" class="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-sky-400 flex items-center justify-center border border-zinc-300 dark:border-zinc-700 overflow-hidden shrink-0 group-hover:border-sky-500 transition-colors">
+                        <i class="fas fa-network-wired text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <span id="headerClassName" class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white truncate">XII TKJ 1</span>
+                            <span id="headerSubnetBadge" class="hidden md:inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 shrink-0">192.168.10.0/24</span>
+                            <span class="edit-badge hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 font-bold shrink-0">EDIT</span>
+                        </div>
+                        <p id="headerClassSlogan" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">SMK Teknik Komputer & Jaringan • Angkatan 2026</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop & Tombol Aksi -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400 mr-1">
+                        <a href="#anggota" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors">Anggota</a>
+                        <a href="#galeri-momen" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors">Dokumentasi</a>
+                        <a href="#absensi-kamera" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors">Absensi</a>
+                        <a href="#jadwal" class="px-2.5 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-colors">Jadwal</a>
+                    </nav>
+
+                    <button type="button" onclick="openCameraAttendanceModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition-colors">
+                        <i class="fas fa-camera"></i>
+                        <span class="hidden sm:inline">Absen</span>
+                    </button>
+
+                    <button type="button" id="toggleEditBtn" onclick="toggleEditMode()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-sky-500 transition-colors">
+                        <i class="fas fa-pen-to-square"></i>
+                        <span id="editBtnText" class="hidden md:inline">Mode Edit</span>
+                    </button>
+
+                    <button type="button" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang" class="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center hover:border-sky-500 transition-colors">
+                        <i id="themeIcon" class="fas fa-sun text-amber-400 text-sm"></i>
+                    </button>
+
+                    <button type="button" onclick="openResetModal()" title="Reset Data ke Awal" class="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-500 hover:text-rose-500 hover:border-rose-500 transition-colors">
+                        <i class="fas fa-rotate-left text-xs"></i>
+                    </button>
+
+                    <button type="button" onclick="exportBackupJSON()" title="Unduh Backup JSON" class="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-500 hover:text-emerald-500 hover:border-emerald-500 transition-colors">
+                        <i class="fas fa-shield-halved text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Mode Edit -->
+    <div id="editModeBanner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-300 px-4 py-2 text-xs text-center font-medium">
+        <i class="fas fa-wrench mr-1.5"></i>
+        <strong>Mode Edit Aktif:</strong> Klik logo kelas, kartu siswa, dokumentasi, atau jadwal untuk mengubah data.
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-12 sm:space-y-14">
+
+        <!-- 2. HERO: FOTO BERSAMA SATU KELAS & PAPAN INFO -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+            <!-- Kolom Kiri (8 cols): Bingkai Foto Satu Kelas -->
+            <div class="lg:col-span-8 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm flex flex-col min-w-0">
+                <div class="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span id="terminalPathText" class="font-mono text-xs text-zinc-600 dark:text-zinc-400 truncate">arsip/xii-tkj-1/foto-satu-kelas.jpg</span>
+                    </div>
+                    <button type="button" onclick="openClassPhotoModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline shrink-0">
+                        <i class="fas fa-camera"></i>
+                        <span>Ganti Foto</span>
+                    </button>
+                </div>
+
+                <div class="relative flex-1 min-h-[240px] sm:min-h-[350px] bg-zinc-950 overflow-hidden group">
+                    <img id="classPhotoImg"
+                         src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1400&q=80"
+                         alt="Foto Satu Kelas"
+                         onerror="this.onerror=null; this.src='https://placehold.co/1200x650/18181b/38bdf8?text=FOTO+SATU+KELAS+XII+TKJ+1';"
+                         onclick="openClassPhotoLightbox()"
+                         class="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.01]">
+
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 sm:p-6 flex items-end justify-between gap-3 pointer-events-none">
+                        <div class="text-white min-w-0">
+                            <p id="classPhotoCaption" class="font-bold text-sm sm:text-xl leading-snug">
+                                Foto Bersama Satu Kelas — Praktikum & Kebersamaan XII TKJ 1
+                            </p>
+                            <p id="heroSubtitle" class="text-xs sm:text-sm text-zinc-300 mt-1 line-clamp-1">
+                                Kebersamaan dari lab komputer, crimping kabel UTP, hingga sidang UKK.
+                            </p>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-zinc-200 bg-black/60 border border-white/15 px-2.5 py-1.5 rounded-lg shrink-0">
+                            <i class="fas fa-expand"></i> Perbesar
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan (4 cols): Info Ringkas Kelas & Papan Pengumuman -->
+            <div class="lg:col-span-4 flex flex-col gap-5 sm:gap-6 min-w-0">
+                <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <h2 id="heroTitle" class="font-bold text-base sm:text-lg text-zinc-900 dark:text-white truncate">XII TKJ 1</h2>
+                        <span class="font-mono text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">LAB AKTIF</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2.5 sm:p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800">
+                            <p id="statTotalMembers" class="font-mono text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">0</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Anggota</p>
+                        </div>
+                        <div class="p-2.5 sm:p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800">
+                            <p id="statCoreTeam" class="font-mono text-lg sm:text-xl font-bold text-sky-600 dark:text-sky-400">0</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Pengurus</p>
+                        </div>
+                        <div class="p-2.5 sm:p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800">
+                            <p id="statPresentToday" class="font-mono text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">0</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Hadir</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-100 dark:border-zinc-800">
+                            <h3 class="font-bold text-sm text-zinc-900 dark:text-white flex items-center gap-2">
+                                <i class="fas fa-thumbtack text-amber-500"></i>
+                                <span>Papan Info & Agenda Kelas</span>
+                            </h3>
+                            <button type="button" onclick="openAnnouncementModal()" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                                + Tambah Info
+                            </button>
+                        </div>
+                        <div id="announcementsList" class="space-y-2.5 max-h-[210px] overflow-y-auto pr-1"></div>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800 font-mono">
+                        *Klik centang untuk menandai agenda selesai.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GALERI FOTO ANGGOTA KELAS (FOTO SENDIRI-SENDIRI) -->
+        <section id="anggota" class="scroll-mt-20 space-y-5 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Anggota Kelas</h2>
+                    <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Foto profil individu wali kelas, pengurus inti, dan seluruh siswa.</p>
+                </div>
+                <button type="button" onclick="openMemberModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 transition-opacity shrink-0">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Tambah Anggota</span>
+                </button>
+            </div>
+
+            <!-- Filter & Pencarian -->
+            <div class="flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                    <input type="text" id="searchInput" oninput="renderMembers()" placeholder="Cari nama, jabatan, atau IP lokal..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-sky-500 transition-colors">
+                </div>
+
+                <div class="flex items-center gap-1 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-x-auto max-w-full">
+                    <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-800 text-white transition-colors whitespace-nowrap">Semua</button>
+                    <button type="button" onclick="setFilter('wali')" id="filter-wali" class="filter-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors whitespace-nowrap">Wali Kelas</button>
+                    <button type="button" onclick="setFilter('pengurus')" id="filter-pengurus" class="filter-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors whitespace-nowrap">Pengurus</button>
+                    <button type="button" onclick="setFilter('anggota')" id="filter-anggota" class="filter-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors whitespace-nowrap">Siswa</button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Anggota -->
+            <div id="membersGrid" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+
+            <div id="emptyState" class="hidden text-center py-12 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 px-4">
+                <p class="font-semibold text-zinc-700 dark:text-zinc-300">Data siswa tidak ditemukan</p>
+                <p class="text-xs text-zinc-500 mt-1">Coba kata kunci pencarian lain atau ubah filter kategori.</p>
+            </div>
+        </section>
+
+        <!-- 4. DOKUMENTASI KEGIATAN & PRAKTIKUM LAB -->
+        <section id="galeri-momen" class="scroll-mt-20 space-y-5 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Dokumentasi Praktikum & Momen</h2>
+                    <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Arsip foto kegiatan lab jaringan, lomba LKS, classmeeting, dan acara kelas.</p>
+                </div>
+                <button type="button" onclick="openMomentModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-sky-500 transition-colors shrink-0">
+                    <i class="fas fa-plus text-sky-500"></i>
+                    <span>Tambah Dokumentasi</span>
+                </button>
+            </div>
+
+            <div id="momentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+        </section>
+
+        <!-- 5. LOGIN & REKAP ABSENSI KAMERA -->
+        <section id="absensi-kamera" class="scroll-mt-20">
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 sm:pb-5 border-b border-zinc-100 dark:border-zinc-800">
+                    <div>
+                        <h2 class="text-lg sm:text-2xl font-bold text-zinc-900 dark:text-white">Absensi Kamera Harian</h2>
+                        <p id="attendanceDateLabel" class="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-1">Tanggal: -</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openCameraAttendanceModal()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition-colors">
+                            <i class="fas fa-camera"></i>
+                            <span>Mulai Absen Kamera</span>
+                        </button>
+                        <button type="button" onclick="exportAttendanceCSV()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs sm:text-sm font-semibold transition-colors">
+                            <i class="fas fa-download"></i>
+                            <span>Ekspor CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistik Kehadiran -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 font-mono">
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                        <p class="text-[10px] sm:text-[11px] text-emerald-700 dark:text-emerald-400">HADIR</p>
+                        <p id="absenCountHadir" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                        <p class="text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-400">IZIN</p>
+                        <p id="absenCountIzin" class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5">0</p>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                        <p class="text-[10px] sm:text-[11px] text-rose-700 dark:text-rose-400">SAKIT</p>
+                        <p id="absenCountSakit" class="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+                    </div>
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
+                        <p class="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">BELUM ABSEN</p>
+                        <p id="absenCountBelum" class="text-xl sm:text-2xl font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Filter Tabel Absensi -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+                    <div class="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl w-full sm:w-fit overflow-x-auto">
+                        <button type="button" onclick="setAttendanceFilter('all')" id="att-filter-all" class="att-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm whitespace-nowrap">Semua</button>
+                        <button type="button" onclick="setAttendanceFilter('hadir')" id="att-filter-hadir" class="att-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Hadir</button>
+                        <button type="button" onclick="setAttendanceFilter('izin')" id="att-filter-izin" class="att-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Izin</button>
+                        <button type="button" onclick="setAttendanceFilter('sakit')" id="att-filter-sakit" class="att-filter-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400 whitespace-nowrap">Sakit</button>
+                    </div>
+                    <input type="text" id="attendanceSearchInput" oninput="renderAttendanceLog()" placeholder="Cari nama atau NIS..." class="px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-sky-500 w-full sm:w-64">
+                </div>
+
+                <!-- Tabel Log -->
+                <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[640px]">
+                        <thead>
+                            <tr class="bg-zinc-50 dark:bg-zinc-950 text-zinc-500 dark:text-zinc-400 font-mono text-[11px] uppercase border-b border-zinc-200 dark:border-zinc-800">
+                                <th class="py-3 px-4">Bukti Foto</th>
+                                <th class="py-3 px-4">Nama Siswa</th>
+                                <th class="py-3 px-4">NIS</th>
+                                <th class="py-3 px-4">IP Host</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Waktu</th>
+                                <th class="py-3 px-4 text-right">Hapus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+                    </table>
+                </div>
+
+                <div id="attendanceEmptyState" class="hidden text-center py-8 text-zinc-500 text-xs font-mono">
+                    Belum ada data absensi hari ini. Klik tombol <strong>Mulai Absen Kamera</strong> untuk mencatat kehadiran.
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. JADWAL PELAJARAN TKJ & PIKET LAB -->
+        <section id="jadwal" class="scroll-mt-20 space-y-5 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Jadwal Pelajaran & Piket Lab</h2>
+                    <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Jadwal mata pelajaran produktif TKJ serta pembagian piket kebersihan laboratorium.</p>
+                </div>
+                <div class="inline-flex bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 w-fit">
+                    <button type="button" onclick="switchScheduleTab('pelajaran')" id="tab-pelajaran" class="px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-800 text-white transition-colors">
+                        Mata Pelajaran
+                    </button>
+                    <button type="button" onclick="switchScheduleTab('piket')" id="tab-piket" class="px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
+                        Piket Lab
+                    </button>
+                </div>
+            </div>
+
+            <div id="content-pelajaran" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-fade-up"></div>
+            <div id="content-piket" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-fade-up"></div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 mt-14 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 text-center sm:text-left">
+            <div class="flex items-center gap-2 font-medium text-zinc-700 dark:text-zinc-300">
+                <i class="fas fa-ethernet text-sky-500"></i>
+                <span id="footerClassName">XII TKJ 1 — Network Engineering</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-[11px]">
+                <span id="cloudSyncStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Mode Lokal + Backup
+                </span>
+                <span>Auto-backup aktif</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALS                                     -->
+    <!-- ========================================== -->
+
+    <!-- MODAL 1: LOGO & IDENTITAS KELAS -->
+    <div id="logoModal" onclick="closeModal('logoModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Pengaturan Logo & Identitas Kelas</h3>
+                <button type="button" onclick="closeModal('logoModal')" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveClassIdentity(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Nama Kelas</label>
+                    <input type="text" id="inputClassName" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Subnet Jaringan</label>
+                        <input type="text" id="inputClassSubnet" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Subjudul / Angkatan</label>
+                        <input type="text" id="inputClassSlogan" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs outline-none focus:border-sky-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Keterangan Singkat Kelas</label>
+                    <textarea id="inputHeroSubtitle" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">Tipe Logo</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="setLogoType('icon')" id="btnLogoIcon" class="py-2 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold">Ikon Bawaan</button>
+                        <button type="button" onclick="setLogoType('image')" id="btnLogoImage" class="py-2 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold">URL / Upload Logo</button>
+                    </div>
+                </div>
+                <div id="logoIconOptions" class="grid grid-cols-5 gap-2">
+                    <button type="button" onclick="selectPresetIcon('fa-network-wired')" data-icon="fa-network-wired" class="preset-icon-btn p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-center"><i class="fas fa-network-wired"></i></button>
+                    <button type="button" onclick="selectPresetIcon('fa-server')" data-icon="fa-server" class="preset-icon-btn p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-center"><i class="fas fa-server"></i></button>
+                    <button type="button" onclick="selectPresetIcon('fa-terminal')" data-icon="fa-terminal" class="preset-icon-btn p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-center"><i class="fas fa-terminal"></i></button>
+                    <button type="button" onclick="selectPresetIcon('fa-ethernet')" data-icon="fa-ethernet" class="preset-icon-btn p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-center"><i class="fas fa-ethernet"></i></button>
+                    <button type="button" onclick="selectPresetIcon('INITIAL')" data-icon="INITIAL" class="preset-icon-btn p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-center font-mono font-bold text-xs">TKJ</button>
+                </div>
+                <div id="logoImageOptions" class="hidden space-y-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                    <input type="url" id="logoUrlInput" oninput="handleUrlInput(this.value, 'logoPreviewImg')" placeholder="Tempel URL gambar logo https://..." class="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none">
+                    <input type="file" id="logoFileInput" accept="image/*" onchange="handleImageUpload(event, 'logoPreviewImg', 'logoUrlInput')" class="block w-full text-xs text-zinc-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <img id="logoPreviewImg" src="https://placehold.co/100x100/18181b/38bdf8?text=TKJ" alt="Preview Logo" class="w-11 h-11 rounded-lg object-cover border border-zinc-700">
+                        <span class="text-[11px] text-zinc-500">Pratinjau logo kelas</span>
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeModal('logoModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GANTI FOTO SATU KELAS -->
+    <div id="classPhotoModal" onclick="closeModal('classPhotoModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Ganti Foto Bersama Satu Kelas</h3>
+                <button type="button" onclick="closeModal('classPhotoModal')" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveClassPhoto(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">URL Gambar Foto Kelas</label>
+                    <input type="url" id="inputClassPhotoUrl" oninput="handleUrlInput(this.value, 'classPhotoPreview')" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Atau Unggah dari Perangkat</label>
+                    <input type="file" id="classPhotoFileInput" accept="image/*" onchange="handleImageUpload(event, 'classPhotoPreview', 'inputClassPhotoUrl')" class="block w-full text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white cursor-pointer">
+                </div>
+                <div class="rounded-xl overflow-hidden bg-zinc-950 aspect-video border border-zinc-800">
+                    <img id="classPhotoPreview" src="" alt="Preview" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Judul / Caption Foto</label>
+                    <input type="text" id="inputClassPhotoCaption" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeModal('classPhotoModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Simpan Foto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TAMBAH / EDIT ANGGOTA -->
+    <div id="memberModal" onclick="closeModal('memberModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 id="memberModalTitle" class="font-bold text-base text-zinc-900 dark:text-white">Tambah Anggota Kelas</h3>
+                <button type="button" onclick="closeModal('memberModal')" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="memberForm" onsubmit="saveMember(event)" class="space-y-3.5 mt-4">
+                <input type="hidden" id="memberId">
+                <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                    <div class="flex items-center gap-3">
+                        <img id="memberPhotoPreview" src="https://placehold.co/200x200/18181b/38bdf8?text=FOTO" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <label class="block text-[11px] font-semibold text-zinc-500 mb-1">URL Foto Profil</label>
+                            <input type="url" id="memberPhotoUrl" oninput="handleUrlInput(this.value, 'memberPhotoPreview')" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none">
+                        </div>
+                    </div>
+                    <input type="file" id="memberPhotoInput" accept="image/*" onchange="handleImageUpload(event, 'memberPhotoPreview', 'memberPhotoUrl')" class="block w-full text-xs text-zinc-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white cursor-pointer">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Nama Lengkap *</label>
+                    <input type="text" id="memberName" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Jabatan / Role *</label>
+                        <input type="text" id="memberRole" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Kategori</label>
+                        <select id="memberCategory" class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none">
+                            <option value="wali">Wali Kelas</option>
+                            <option value="pengurus">Pengurus</option>
+                            <option value="anggota">Siswa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">NIS</label>
+                        <input type="text" id="memberNis" placeholder="241009" class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">IP Lokal</label>
+                        <input type="text" id="memberIp" placeholder="192.168.10.x" class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Instagram</label>
+                        <input type="text" id="memberIg" placeholder="username" class="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Motto / Bidang Minat</label>
+                    <textarea id="memberQuote" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none focus:border-sky-500"></textarea>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeModal('memberModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: EDIT JADWAL -->
+    <div id="scheduleModal" onclick="closeModal('scheduleModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 id="scheduleModalTitle" class="font-bold text-base text-zinc-900 dark:text-white">Edit Jadwal</h3>
+                <button type="button" onclick="closeModal('scheduleModal')" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveScheduleDay(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="scheduleEditType">
+                <input type="hidden" id="scheduleEditIndex">
+                <div id="scheduleTimeFieldWrapper">
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Jam Pelajaran</label>
+                    <input type="text" id="scheduleTimeInput" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs outline-none">
+                </div>
+                <div>
+                    <label id="scheduleItemsLabel" class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Daftar</label>
+                    <textarea id="scheduleItemsTextarea" rows="5" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs outline-none"></textarea>
+                    <p id="scheduleItemsHint" class="text-[11px] text-zinc-400 mt-1"></p>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeModal('scheduleModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: LIGHTBOX FOTO -->
+    <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-3xl w-full overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+            <div class="relative bg-black flex items-center justify-center max-h-[68vh]">
+                <img id="lightboxImg" src="" alt="Detail Foto" class="max-h-[68vh] w-auto object-contain">
+                <button type="button" onclick="closeModal('lightboxModal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="lightboxBadge" class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-xs font-semibold">Role</span>
+                        <span id="lightboxIpBadge" class="hidden font-mono text-xs text-zinc-500">192.168.10.x</span>
+                    </div>
+                    <h3 id="lightboxTitle" class="font-bold text-base sm:text-lg text-zinc-900 dark:text-white truncate">Nama</h3>
+                    <p id="lightboxDesc" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">Keterangan</p>
+                </div>
+                <a id="lightboxIgLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white text-xs font-semibold shrink-0 w-fit">
+                    <i class="fab fa-instagram text-pink-400"></i>
+                    <span id="lightboxIgText">@username</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 6: KONFIRMASI -->
+    <div id="confirmModal" onclick="closeModal('confirmModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-sm w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl text-center">
+            <h3 id="confirmTitle" class="font-bold text-base text-zinc-900 dark:text-white">Konfirmasi</h3>
+            <p id="confirmMessage" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-2 mb-5">Yakin melanjutkan?</p>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeModal('confirmModal')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Batal</button>
+                <button id="confirmActionBtn" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 7: ABSENSI KAMERA -->
+    <div id="cameraAttendanceModal" onclick="closeCameraAttendanceModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-2xl w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-zinc-900 dark:text-white">Login & Absensi Kamera Siswa</h3>
+                    <p class="text-xs text-zinc-500">Ambil foto dari webcam, gunakan simulasi, atau unggah foto bukti.</p>
+                </div>
+                <button type="button" onclick="closeCameraAttendanceModal()" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+
+            <form onsubmit="submitCameraAttendance(event)" class="space-y-4 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Pilih Nama Siswa *</label>
+                        <select id="attendanceMemberSelect" onchange="onSelectAttendanceMember()" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">NIS *</label>
+                        <input type="text" id="attendanceNisInput" required class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-sm outline-none">
+                    </div>
+                </div>
+
+                <div id="customNameWrapper" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Nama Lengkap Baru / Tamu *</label>
+                        <input type="text" id="attendanceCustomNameInput" placeholder="Masukkan nama lengkap" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">IP Host (Opsional)</label>
+                        <input type="text" id="attendanceCustomIpInput" placeholder="192.168.10.99" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Status Kehadiran</label>
+                        <select id="attendanceStatusSelect" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none">
+                            <option value="hadir">Hadir</option>
+                            <option value="izin">Izin</option>
+                            <option value="sakit">Sakit</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Catatan (Opsional)</label>
+                        <input type="text" id="attendanceNoteInput" placeholder="Contoh: Praktik Lab Jaringan" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-zinc-950 rounded-xl p-3.5 sm:p-4 border border-zinc-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-mono text-zinc-300 flex items-center gap-2">
+                            <span id="cameraStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="cameraStatusText">Menyiapkan kamera...</span>
+                        </span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="startCameraStream()" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-mono">
+                                <i class="fas fa-sync mr-1"></i>Coba Cam
+                            </button>
+                            <button type="button" onclick="generateSimulatedSnapshot()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-mono">
+                                <i class="fas fa-wand-magic-sparkles mr-1"></i>Simulasi Cam
+                            </button>
+                            <button id="captureSnapshotBtn" type="button" onclick="captureCameraSnapshot()" disabled class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold">
+                                <i class="fas fa-camera mr-1"></i>Ambil Foto
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="relative aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                            <video id="cameraVideoElement" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+                            <div id="cameraFallbackOverlay" class="hidden absolute inset-0 bg-zinc-900/95 p-3 text-center flex flex-col items-center justify-center">
+                                <i class="fas fa-video-slash text-lg text-amber-400 mb-1.5"></i>
+                                <p id="cameraErrorMessage" class="text-[11px] text-zinc-300 leading-relaxed">Kamera tidak tersedia di preview. Klik "Simulasi Cam" atau unggah foto bukti.</p>
+                            </div>
+                        </div>
+
+                        <div class="relative aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                            <canvas id="attendanceCanvas" class="hidden"></canvas>
+                            <img id="attendanceSnapshotPreview" src="" alt="Snapshot" class="w-full h-full object-cover hidden">
+                            <div id="snapshotPlaceholder" class="text-center p-3 text-zinc-500 text-[11px] font-mono">
+                                Belum ada foto bukti.<br>Klik "Ambil Foto", "Simulasi Cam", atau unggah file.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-[11px] text-zinc-400">Alternatif unggah foto dari galeri:</span>
+                        <input type="file" id="attendanceFallbackFile" accept="image/*" onchange="handleAttendanceFallbackUpload(event)" class="text-xs text-zinc-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-sky-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeCameraAttendanceModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Simpan Absensi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 8: TAMBAH DOKUMENTASI KEGIATAN -->
+    <div id="momentModal" onclick="closeModal('momentModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Tambah Foto Dokumentasi</h3>
+                <button type="button" onclick="closeModal('momentModal')" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveMoment(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Judul Kegiatan *</label>
+                    <input type="text" id="momentTitleInput" required placeholder="Contoh: Praktikum Splicing Fiber Optic" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Tanggal / Tag</label>
+                        <input type="text" id="momentTagInput" placeholder="Lab Jaringan • Nov 2026" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">URL Foto</label>
+                        <input type="url" id="momentUrlInput" oninput="handleUrlInput(this.value, 'momentPreviewImg')" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs outline-none">
+                    </div>
+                </div>
+                <input type="file" id="momentFileInput" accept="image/*" onchange="handleImageUpload(event, 'momentPreviewImg', 'momentUrlInput')" class="block w-full text-xs text-zinc-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white cursor-pointer">
+                <div class="rounded-xl overflow-hidden bg-zinc-950 aspect-video border border-zinc-800">
+                    <img id="momentPreviewImg" src="https://placehold.co/600x340/18181b/38bdf8?text=DOKUMENTASI+TKJ" alt="Preview" class="w-full h-full object-cover">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeModal('momentModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Simpan Foto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 9: TAMBAH PENGUMUMAN KELAS -->
+    <div id="announcementModal" onclick="closeModal('announcementModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-zinc-900 rounded-2xl max-w-sm w-full p-5 sm:p-6 border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+            <div class="flex justify-between items-center pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 class="font-bold text-base text-zinc-900 dark:text-white">Tambah Info / Agenda Kelas</h3>
+                <button type="button" onclick="closeModal('announcementModal')" class="w-8 h-8 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveAnnouncement(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Isi Pengumuman / Tugas *</label>
+                    <input type="text" id="announcementTextInput" required placeholder="Contoh: Bawa tang crimping & konektor RJ45" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">Keterangan Waktu / Label</label>
+                    <input type="text" id="announcementMetaInput" placeholder="Praktik AIJ • Besok 08:00" class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs outline-none">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <button type="button" onclick="closeModal('announcementModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-500">Tambah</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT                                 -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const STORAGE_KEY = 'web_kelas_tkj_v4';
+        const BACKUP_KEY = 'web_kelas_tkj_autobackup_v4';
+        const THEME_KEY = 'tkj_portal_theme_v4';
+        const ATTENDANCE_KEY = 'web_kelas_tkj_att_v4';
+
+        const defaultData = {
+            classInfo: {
+                name: 'XII TKJ 1',
+                subnet: '192.168.10.0/24',
+                slogan: 'SMK Teknik Komputer & Jaringan • Angkatan 2026',
+                heroSubtitle: 'Kebersamaan dari lab komputer, crimping kabel UTP, hingga sidang UKK.',
+                logoType: 'icon',
+                logoIcon: 'fa-network-wired',
+                logoImage: ''
+            },
+            classPhoto: {
+                url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1400&q=80',
+                caption: 'Foto Bersama Satu Kelas — Praktikum & Kebersamaan XII TKJ 1'
+            },
+            announcements: [
+                { id: 'ann-1', text: 'Persiapan alat crimping & kabel UTP Cat6 untuk praktik VLAN', meta: 'Lab TKJ 1 • Senin', done: false },
+                { id: 'ann-2', text: 'Pengumpulan laporan konfigurasi Debian Web Server', meta: 'ASJ • Kamis', done: false },
+                { id: 'ann-3', text: 'Iuran kas mingguan kelas ke bendahara', meta: 'Kas Kelas', done: true }
+            ],
+            moments: [
+                {
+                    id: 'mom-1',
+                    title: 'Praktikum Konfigurasi Mikrotik & VLAN',
+                    tag: 'Lab Jaringan • Semester Ganjil',
+                    photo: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'mom-2',
+                    title: 'Troubleshooting Rack Server & Switch',
+                    tag: 'Tim Teknis Kelas',
+                    photo: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'mom-3',
+                    title: 'Kerja Kelompok & Persiapan UKK',
+                    tag: 'Ruang Praktik TKJ',
+                    photo: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80'
+                }
+            ],
+            members: [
+                {
+                    id: 'm-1',
+                    name: 'Bapak Hendrawan, S.Kom.',
+                    role: 'Wali Kelas & Kepala Lab',
+                    category: 'wali',
+                    ip: '192.168.10.1',
+                    nis: 'TKJ-001',
+                    photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Topologi jaringan yang rapi mencerminkan cara berpikir yang terstruktur.',
+                    ig: 'hendrawan.net'
+                },
+                {
+                    id: 'm-2',
+                    name: 'Rafi Akbar',
+                    role: 'Ketua Kelas',
+                    category: 'pengurus',
+                    ip: '192.168.10.11',
+                    nis: '241001',
+                    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Ping 0% packet loss dan kekompakan kelas tetap nomor satu.',
+                    ig: 'rafiakbar.tkj'
+                },
+                {
+                    id: 'm-3',
+                    name: 'Nadia Kusuma',
+                    role: 'Wakil Ketua',
+                    category: 'pengurus',
+                    ip: '192.168.10.12',
+                    nis: '241002',
+                    photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Konfigurasi router boleh rumit, asal tim tetap kompak.',
+                    ig: 'nadiakusuma_'
+                },
+                {
+                    id: 'm-4',
+                    name: 'Citra Maharani',
+                    role: 'Sekretaris',
+                    category: 'pengurus',
+                    ip: '192.168.10.13',
+                    nis: '241003',
+                    photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Catatan praktikum dan arsip kelas harus selalu rapi.',
+                    ig: 'citramhrn'
+                },
+                {
+                    id: 'm-5',
+                    name: 'Fajar Nugroho',
+                    role: 'Bendahara',
+                    category: 'pengurus',
+                    ip: '192.168.10.14',
+                    nis: '241004',
+                    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Kas kelas aman, stok konektor RJ45 pun terkendali.',
+                    ig: 'fajarnugroho.id'
+                },
+                {
+                    id: 'm-6',
+                    name: 'Alya Rahmawati',
+                    role: 'Siswa • Linux & Keamanan',
+                    category: 'anggota',
+                    ip: '192.168.10.21',
+                    nis: '241005',
+                    photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Suka ngoprek server Debian dan konfigurasi firewall.',
+                    ig: 'alyarahma.sec'
+                },
+                {
+                    id: 'm-7',
+                    name: 'Bagas Pratama',
+                    role: 'Siswa • Fiber Optic',
+                    category: 'anggota',
+                    ip: '192.168.10.22',
+                    nis: '241006',
+                    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Urutan warna kabel straight & cross jangan sampai tertukar!',
+                    ig: 'bagasprtma_'
+                },
+                {
+                    id: 'm-8',
+                    name: 'Dina Safitri',
+                    role: 'Siswa • Cloud & VM Lab',
+                    category: 'anggota',
+                    ip: '192.168.10.23',
+                    nis: '241007',
+                    photo: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+                    quote: 'Eksperimen Proxmox, DNS, dan web server bareng teman sekelas.',
+                    ig: 'dinasafitri.net'
+                }
+            ],
+            schedules: {
+                pelajaran: [
+                    {
+                        day: 'Senin',
+                        timeRange: '07:00 - 15:00',
+                        items: [
+                            { subject: 'Upacara & Briefing Lab', time: '07:00' },
+                            { subject: 'Admin. Infrastruktur Jaringan (AIJ)', time: '08:00' },
+                            { subject: 'Mikrotik Routing & VLAN', time: '10:30' },
+                            { subject: 'Bahasa Inggris', time: '13:30' }
+                        ]
+                    },
+                    {
+                        day: 'Selasa',
+                        timeRange: '07:00 - 15:00',
+                        items: [
+                            { subject: 'Admin. Sistem Jaringan (ASJ)', time: '07:00' },
+                            { subject: 'Linux Debian & Web Server', time: '09:30' },
+                            { subject: 'Matematika', time: '12:30' }
+                        ]
+                    },
+                    {
+                        day: 'Rabu',
+                        timeRange: '07:00 - 15:00',
+                        items: [
+                            { subject: 'Teknologi Layanan Jaringan (TLJ)', time: '07:00' },
+                            { subject: 'Konfigurasi VoIP & SIP', time: '09:30' },
+                            { subject: 'Pendidikan Pancasila', time: '13:00' }
+                        ]
+                    },
+                    {
+                        day: 'Kamis',
+                        timeRange: '07:00 - 15:00',
+                        items: [
+                            { subject: 'Keamanan Jaringan', time: '07:00' },
+                            { subject: 'Praktikum Fiber Optic', time: '10:00' },
+                            { subject: 'Produk Kreatif & Kewirausahaan', time: '13:00' }
+                        ]
+                    },
+                    {
+                        day: 'Jumat',
+                        timeRange: '07:00 - 11:30',
+                        items: [
+                            { subject: 'Troubleshooting Jaringan', time: '07:00' },
+                            { subject: 'Bahasa Indonesia', time: '09:30' },
+                            { subject: 'Perawatan Perangkat Lab', time: '10:45' }
+                        ]
+                    }
+                ],
+                piket: [
+                    { day: 'Senin', code: 'LAB-1', members: ['Rafi Akbar', 'Dina Safitri', 'Rapikan meja & rack switch'] },
+                    { day: 'Selasa', code: 'LAB-2', members: ['Nadia Kusuma', 'Fajar Nugroho', 'Gulung kabel patchcord'] },
+                    { day: 'Rabu', code: 'LAB-3', members: ['Alya Rahmawati', 'Citra Maharani', 'Bersihkan PC client'] },
+                    { day: 'Kamis', code: 'LAB-4', members: ['Bagas Pratama', 'Tim Piket Kamis', 'Cek inventaris LAN tester'] },
+                    { day: 'Jumat', code: 'SEMUA', members: ['Seluruh Siswa', 'Matikan PC & AC Lab', 'Kunci pintu ruang praktik'] }
+                ]
+            }
+        };
+
+        let appData = cloneDefaultData();
+        let attendanceStore = { dateKey: getTodayDateKey(), records: [] };
+        let attendanceFilter = 'all';
+        let cameraStream = null;
+        let capturedSnapshotDataUrl = '';
+        let isEditMode = false;
+        let currentFilter = 'all';
+        let tempLogoType = 'icon';
+        let tempLogoIcon = 'fa-network-wired';
+        let uploadedImageTemp = {};
+
+        let db = null;
+        let currentUser = null;
+        let isCloudEnabled = false;
+        let suppressRemoteSync = false;
+
+        function cloneDefaultData() {
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+
+        function getTodayDateKey() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatIndonesianDate(dateKey) {
+            try {
+                const [y, m, d] = dateKey.split('-').map(Number);
+                return new Date(y, (m || 1) - 1, d || 1).toLocaleDateString('id-ID', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+            } catch (e) {
+                return dateKey;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function updateSyncStatusUI(mode) {
+            const badge = document.getElementById('cloudSyncStatusBadge');
+            if (!badge) return;
+            if (mode === 'live') {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Sinkron Kelas Aktif`;
+            } else {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Auto-Backup Lokal`;
+            }
+        }
+
+        async function initSharedCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    updateSyncStatusUI('local');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'xii-tkj-1-portal';
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    updateSyncStatusUI('local');
+                    return;
+                }
+
+                isCloudEnabled = true;
+                updateSyncStatusUI('live');
+
+                const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_class_state');
+                const attDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_attendance_' + getTodayDateKey());
+
+                onSnapshot(portalDocRef, (snap) => {
+                    if (!snap.exists()) {
+                        savePortalToCloud();
+                        return;
+                    }
+                    const remote = snap.data();
+                    if (!remote || typeof remote !== 'object') return;
+                    suppressRemoteSync = true;
+                    appData = {
+                        classInfo: { ...defaultData.classInfo, ...(remote.classInfo || {}) },
+                        classPhoto: { ...defaultData.classPhoto, ...(remote.classPhoto || {}) },
+                        announcements: Array.isArray(remote.announcements) ? remote.announcements : cloneDefaultData().announcements,
+                        moments: Array.isArray(remote.moments) ? remote.moments : cloneDefaultData().moments,
+                        members: Array.isArray(remote.members) ? remote.members : cloneDefaultData().members,
+                        schedules: {
+                            pelajaran: Array.isArray(remote.schedules?.pelajaran) ? remote.schedules.pelajaran : cloneDefaultData().schedules.pelajaran,
+                            piket: Array.isArray(remote.schedules?.piket) ? remote.schedules.piket : cloneDefaultData().schedules.piket
+                        }
+                    };
+                    writeLocalCache(STORAGE_KEY, appData);
+                    writeAutoBackupSnapshot();
+                    renderAll();
+                    suppressRemoteSync = false;
+                }, (err) => {
+                    console.warn('Sync portal error:', err);
+                    updateSyncStatusUI('local');
+                });
+
+                onSnapshot(attDocRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const remoteAtt = snap.data();
+                    if (remoteAtt && remoteAtt.dateKey === getTodayDateKey() && Array.isArray(remoteAtt.records)) {
+                        suppressRemoteSync = true;
+                        attendanceStore = { dateKey: remoteAtt.dateKey, records: remoteAtt.records };
+                        writeLocalCache(ATTENDANCE_KEY, attendanceStore);
+                        writeAutoBackupSnapshot();
+                        renderMembers();
+                        renderAttendanceLog();
+                        suppressRemoteSync = false;
+                    }
+                }, (err) => {
+                    console.warn('Sync absensi error:', err);
+                });
+            } catch (err) {
+                console.warn('Cloud init fallback to local:', err);
+                updateSyncStatusUI('local');
+            }
+        }
+
+        async function savePortalToCloud() {
+            if (!isCloudEnabled || !currentUser || !db || suppressRemoteSync) return;
+            try {
+                const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'xii-tkj-1-portal';
+                const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_class_state');
+                await setDoc(portalDocRef, {
+                    ...appData,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Gagal sinkron ke cloud:', err);
+            }
+        }
+
+        async function saveAttendanceToCloud() {
+            if (!isCloudEnabled || !currentUser || !db || suppressRemoteSync) return;
+            try {
+                const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'xii-tkj-1-portal';
+                const attDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_attendance_' + getTodayDateKey());
+                await setDoc(attDocRef, {
+                    dateKey: attendanceStore.dateKey,
+                    records: attendanceStore.records,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {
+                console.warn('Gagal sinkron absensi ke cloud:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateThemeToggleUI(document.documentElement.classList.contains('dark'));
+            loadFromStorage();
+            loadAttendanceFromStorage();
+            writeAutoBackupSnapshot();
+            renderAll();
+            initSharedCloudSync();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                stopCameraStream();
+                ['logoModal', 'classPhotoModal', 'memberModal', 'scheduleModal', 'lightboxModal', 'confirmModal', 'cameraAttendanceModal', 'momentModal', 'announcementModal'].forEach(closeModal);
+            }
+        });
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+            updateThemeToggleUI(isDark);
+        }
+
+        function updateThemeToggleUI(isDark) {
+            const icon = document.getElementById('themeIcon');
+            if (!icon) return;
+            icon.className = isDark ? 'fas fa-sun text-amber-400 text-sm' : 'fas fa-moon text-zinc-700 text-sm';
+        }
+
+        function writeLocalCache(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                showToast('Penyimpanan penuh! Gunakan URL gambar agar lebih ringan.', 'error');
+            }
+        }
+
+        function writeAutoBackupSnapshot() {
+            try {
+                const payload = {
+                    backedUpAt: new Date().toISOString(),
+                    portal: appData,
+                    attendance: attendanceStore
+                };
+                localStorage.setItem(BACKUP_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function exportBackupJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                portal: appData,
+                attendance: attendanceStore
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-kelas-${getTodayDateKey()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File backup JSON berhasil diunduh.', 'success');
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_KEY);
+                if (!raw) return;
+                const parsedRaw = JSON.parse(raw);
+                const parsed = parsedRaw?.portal ? parsedRaw.portal : parsedRaw;
+                if (parsed && typeof parsed === 'object') {
+                    appData = {
+                        classInfo: { ...defaultData.classInfo, ...(parsed.classInfo || {}) },
+                        classPhoto: { ...defaultData.classPhoto, ...(parsed.classPhoto || {}) },
+                        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : cloneDefaultData().announcements,
+                        moments: Array.isArray(parsed.moments) ? parsed.moments : cloneDefaultData().moments,
+                        members: Array.isArray(parsed.members) ? parsed.members : cloneDefaultData().members,
+                        schedules: {
+                            pelajaran: Array.isArray(parsed.schedules?.pelajaran) ? parsed.schedules.pelajaran : cloneDefaultData().schedules.pelajaran,
+                            piket: Array.isArray(parsed.schedules?.piket) ? parsed.schedules.piket : cloneDefaultData().schedules.piket
+                        }
+                    };
+                }
+            } catch (e) {
+                appData = cloneDefaultData();
+            }
+        }
+
+        function saveToStorage() {
+            writeLocalCache(STORAGE_KEY, appData);
+            writeAutoBackupSnapshot();
+            savePortalToCloud();
+        }
+
+        function loadAttendanceFromStorage() {
+            const todayKey = getTodayDateKey();
+            try {
+                const raw = localStorage.getItem(ATTENDANCE_KEY);
+                if (!raw) {
+                    attendanceStore = { dateKey: todayKey, records: [] };
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.records)) {
+                    attendanceStore = { dateKey: todayKey, records: parsed.records };
+                } else {
+                    attendanceStore = { dateKey: todayKey, records: [] };
+                    saveAttendanceToStorage();
+                }
+            } catch (e) {
+                attendanceStore = { dateKey: todayKey, records: [] };
+            }
+        }
+
+        function saveAttendanceToStorage() {
+            writeLocalCache(ATTENDANCE_KEY, attendanceStore);
+            writeAutoBackupSnapshot();
+            saveAttendanceToCloud();
+        }
+
+        function getMemberAttendanceRecord(memberId) {
+            return attendanceStore.records.find(r => r.memberId === memberId) || null;
+        }
+
+        function openCameraAttendanceModal(preselectedMemberId = null) {
+            const selectEl = document.getElementById('attendanceMemberSelect');
+            if (!selectEl) return;
+
+            const memberOptions = appData.members.map(m => {
+                const rec = getMemberAttendanceRecord(m.id);
+                const tag = rec ? ` [${rec.status.toUpperCase()}]` : '';
+                return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.nis || '-')})${escapeHtml(tag)}</option>`;
+            }).join('');
+
+            selectEl.innerHTML = memberOptions + `<option value="__custom__">+ Input Nama Baru / Tamu...</option>`;
+
+            if (preselectedMemberId && appData.members.some(m => m.id === preselectedMemberId)) {
+                selectEl.value = preselectedMemberId;
+            } else if (appData.members.length === 0) {
+                selectEl.value = '__custom__';
+            }
+
+            onSelectAttendanceMember();
+            document.getElementById('attendanceNoteInput').value = '';
+            document.getElementById('attendanceFallbackFile').value = '';
+            resetSnapshotPreview();
+
+            openModal('cameraAttendanceModal');
+            startCameraStream();
+        }
+
+        function closeCameraAttendanceModal() {
+            stopCameraStream();
+            closeModal('cameraAttendanceModal');
+        }
+
+        function onSelectAttendanceMember() {
+            const val = document.getElementById('attendanceMemberSelect')?.value;
+            const customWrapper = document.getElementById('customNameWrapper');
+            const customNameInput = document.getElementById('attendanceCustomNameInput');
+            const nisInput = document.getElementById('attendanceNisInput');
+
+            if (val === '__custom__') {
+                if (customWrapper) {
+                    customWrapper.classList.remove('hidden');
+                    customWrapper.classList.add('grid');
+                }
+                if (customNameInput) customNameInput.required = true;
+                if (nisInput) nisInput.value = '';
+            } else {
+                if (customWrapper) {
+                    customWrapper.classList.add('hidden');
+                    customWrapper.classList.remove('grid');
+                }
+                if (customNameInput) customNameInput.required = false;
+                const member = appData.members.find(m => m.id === val);
+                if (member && nisInput) nisInput.value = member.nis || '';
+            }
+        }
+
+        function resetSnapshotPreview() {
+            capturedSnapshotDataUrl = '';
+            const img = document.getElementById('attendanceSnapshotPreview');
+            const placeholder = document.getElementById('snapshotPlaceholder');
+            if (img) {
+                img.src = '';
+                img.classList.add('hidden');
+            }
+            if (placeholder) placeholder.classList.remove('hidden');
+        }
+
+        function setSnapshotDataUrl(dataUrl) {
+            capturedSnapshotDataUrl = dataUrl;
+            const img = document.getElementById('attendanceSnapshotPreview');
+            const placeholder = document.getElementById('snapshotPlaceholder');
+            if (img && dataUrl) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+            }
+            if (placeholder) placeholder.classList.add('hidden');
+        }
+
+        async function startCameraStream() {
+            const videoEl = document.getElementById('cameraVideoElement');
+            const fallbackOverlay = document.getElementById('cameraFallbackOverlay');
+            const errorMsgEl = document.getElementById('cameraErrorMessage');
+            const statusDot = document.getElementById('cameraStatusDot');
+            const statusText = document.getElementById('cameraStatusText');
+            const captureBtn = document.getElementById('captureSnapshotBtn');
+
+            stopCameraStream();
+            if (captureBtn) captureBtn.disabled = true;
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                if (statusText) statusText.textContent = 'Kamera tidak didukung';
+                if (fallbackOverlay) fallbackOverlay.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                if (statusText) statusText.textContent = 'Menghubungkan webcam...';
+                if (fallbackOverlay) fallbackOverlay.classList.add('hidden');
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
+                    audio: false
+                });
+
+                cameraStream = stream;
+                if (videoEl) {
+                    videoEl.srcObject = stream;
+                    await videoEl.play().catch(() => {});
+                }
+
+                if (captureBtn) captureBtn.disabled = false;
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (statusText) statusText.textContent = 'Webcam aktif';
+            } catch (err) {
+                if (captureBtn) captureBtn.disabled = true;
+                if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                if (statusText) statusText.textContent = 'Webcam diblokir / tidak ada';
+                if (errorMsgEl) {
+                    errorMsgEl.textContent = 'Akses webcam diblokir browser/preview. Klik "Simulasi Cam" atau unggah foto bukti di bawah.';
+                }
+                if (fallbackOverlay) fallbackOverlay.classList.remove('hidden');
+            }
+        }
+
+        function stopCameraStream() {
+            if (cameraStream && Array.isArray(cameraStream.getTracks)) {
+                cameraStream.getTracks().forEach(t => t.stop());
+            }
+            cameraStream = null;
+            const videoEl = document.getElementById('cameraVideoElement');
+            if (videoEl) videoEl.srcObject = null;
+            const captureBtn = document.getElementById('captureSnapshotBtn');
+            if (captureBtn) captureBtn.disabled = true;
+        }
+
+        function captureCameraSnapshot() {
+            const videoEl = document.getElementById('cameraVideoElement');
+            const canvas = document.getElementById('attendanceCanvas');
+            if (!videoEl || !cameraStream || videoEl.readyState < 2) {
+                showToast('Webcam belum aktif. Gunakan "Simulasi Cam" atau unggah foto.', 'info');
+                return;
+            }
+
+            const w = 320;
+            const ratio = videoEl.videoHeight && videoEl.videoWidth ? (videoEl.videoHeight / videoEl.videoWidth) : 0.75;
+            const h = Math.round(w * ratio);
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(-1, 1);
+            ctx.drawImage(videoEl, -w, 0, w, h);
+            ctx.restore();
+
+            setSnapshotDataUrl(canvas.toDataURL('image/jpeg', 0.65));
+            showToast('Foto bukti berhasil diambil!', 'success');
+        }
+
+        function generateSimulatedSnapshot() {
+            const selectVal = document.getElementById('attendanceMemberSelect')?.value;
+            const member = appData.members.find(m => m.id === selectVal);
+            const displayName = selectVal === '__custom__'
+                ? (document.getElementById('attendanceCustomNameInput')?.value.trim() || 'Siswa / Tamu')
+                : (member ? member.name : 'Siswa TKJ');
+            const nisVal = document.getElementById('attendanceNisInput')?.value.trim() || (member?.nis || '-');
+
+            const canvas = document.getElementById('attendanceCanvas');
+            canvas.width = 400;
+            canvas.height = 250;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, 400, 250);
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(12, 12, 376, 226);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText('CAM SNAPSHOT • ' + appData.classInfo.name, 24, 38);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(displayName, 24, 112);
+
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '12px monospace';
+            ctx.fillText(`NIS: ${nisVal} | IP: ${member?.ip || '192.168.10.x'}`, 24, 140);
+            ctx.fillText(`WAKTU: ${new Date().toLocaleTimeString('id-ID')}`, 24, 162);
+
+            ctx.fillStyle = '#10b981';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText('[OK] STATUS: TERVERIFIKASI', 24, 212);
+
+            setSnapshotDataUrl(canvas.toDataURL('image/jpeg', 0.72));
+            showToast('Snapshot simulasi berhasil dibuat!', 'success');
+        }
+
+        function handleAttendanceFallbackUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('attendanceCanvas');
+                    const maxDim = 360;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    setSnapshotDataUrl(canvas.toDataURL('image/jpeg', 0.68));
+                    showToast('Foto bukti berhasil diunggah.', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function submitCameraAttendance(e) {
+            e.preventDefault();
+            const selectVal = document.getElementById('attendanceMemberSelect')?.value;
+            const isCustom = selectVal === '__custom__';
+            const member = isCustom ? null : appData.members.find(m => m.id === selectVal);
+
+            const name = isCustom
+                ? (document.getElementById('attendanceCustomNameInput')?.value || '').trim()
+                : (member ? member.name : '');
+            if (!name) return;
+
+            const nis = (document.getElementById('attendanceNisInput')?.value || '').trim() || (member?.nis || '-');
+            const ip = isCustom
+                ? ((document.getElementById('attendanceCustomIpInput')?.value || '').trim() || '192.168.10.99')
+                : (member?.ip || '192.168.10.x');
+            const status = document.getElementById('attendanceStatusSelect')?.value || 'hadir';
+            const note = (document.getElementById('attendanceNoteInput')?.value || '').trim();
+
+            if (!capturedSnapshotDataUrl && cameraStream) {
+                captureCameraSnapshot();
+            }
+
+            const snapshotToSave = capturedSnapshotDataUrl || (member?.photo || 'https://placehold.co/160x120/18181b/38bdf8?text=ABSEN');
+            const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const memberKey = isCustom ? `custom-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : member.id;
+
+            if (member && !member.nis && nis !== '-') {
+                member.nis = nis;
+                saveToStorage();
+            }
+
+            const record = {
+                id: 'att-' + memberKey + '-' + getTodayDateKey(),
+                memberId: memberKey,
+                name,
+                role: isCustom ? 'Tamu / Baru' : member.role,
+                nis,
+                ip,
+                status,
+                note: note || (status === 'hadir' ? 'Hadir di kelas' : status.toUpperCase()),
+                timestamp,
+                snapshot: snapshotToSave
+            };
+
+            const existingIdx = attendanceStore.records.findIndex(r => r.memberId === memberKey);
+            if (existingIdx !== -1) attendanceStore.records[existingIdx] = record;
+            else attendanceStore.records.unshift(record);
+
+            attendanceStore.dateKey = getTodayDateKey();
+            saveAttendanceToStorage();
+            renderMembers();
+            renderAttendanceLog();
+            closeCameraAttendanceModal();
+            showToast(`Absensi ${name} (${status.toUpperCase()}) tersimpan!`, 'success');
+        }
+
+        function setAttendanceFilter(val) {
+            attendanceFilter = val;
+            document.querySelectorAll('.att-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
+                btn.classList.add('text-zinc-500', 'dark:text-zinc-400');
+            });
+            const active = document.getElementById(`att-filter-${val}`);
+            if (active) {
+                active.classList.add('bg-white', 'dark:bg-zinc-700', 'text-zinc-900', 'dark:text-white', 'shadow-sm');
+                active.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+            }
+            renderAttendanceLog();
+        }
+
+        function deleteAttendanceRecord(id) {
+            attendanceStore.records = attendanceStore.records.filter(r => r.id !== id);
+            saveAttendanceToStorage();
+            renderMembers();
+            renderAttendanceLog();
+            showToast('Log absensi dihapus.', 'info');
+        }
+
+        function exportAttendanceCSV() {
+            if (!attendanceStore.records.length) {
+                showToast('Belum ada data absensi hari ini.', 'error');
+                return;
+            }
+            const headers = ['Tanggal', 'Waktu', 'Nama', 'NIS', 'IP', 'Status', 'Catatan'];
+            const rows = attendanceStore.records.map(r => [
+                attendanceStore.dateKey, r.timestamp, r.name, r.nis, r.ip, r.status.toUpperCase(), r.note || '-'
+            ]);
+            const csv = [headers, ...rows].map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `absensi-${attendanceStore.dateKey}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh.', 'success');
+        }
+
+        function renderAll() {
+            renderHeaderAndHero();
+            renderAnnouncements();
+            renderMembers();
+            renderMoments();
+            renderAttendanceLog();
+            renderSchedules();
+        }
+
+        function renderHeaderAndHero() {
+            const { classInfo, classPhoto } = appData;
+            document.getElementById('headerClassName').textContent = classInfo.name;
+            document.getElementById('headerSubnetBadge').textContent = classInfo.subnet || '192.168.10.0/24';
+            document.getElementById('headerClassSlogan').textContent = classInfo.slogan;
+            document.getElementById('heroTitle').textContent = classInfo.name;
+            document.getElementById('heroSubtitle').textContent = classInfo.heroSubtitle;
+            document.getElementById('footerClassName').textContent = `${classInfo.name} — ${classInfo.slogan}`;
+            document.title = `${classInfo.name} — Portal & Direktori Kelas`;
+
+            const slug = classInfo.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            document.getElementById('terminalPathText').textContent = `arsip/${slug}/foto-satu-kelas.jpg`;
+
+            const logoContainer = document.getElementById('classLogoContainer');
+            if (classInfo.logoType === 'image' && classInfo.logoImage) {
+                logoContainer.innerHTML = `<img src="${escapeHtml(classInfo.logoImage)}" onerror="this.onerror=null; this.src='https://placehold.co/100x100/18181b/38bdf8?text=TKJ';" alt="Logo" class="w-full h-full object-cover">`;
+            } else if (classInfo.logoIcon === 'INITIAL') {
+                const initials = classInfo.name.replace(/\s+/g, '').substring(0, 4).toUpperCase();
+                logoContainer.innerHTML = `<span class="font-mono font-bold text-xs">${escapeHtml(initials)}</span>`;
+            } else {
+                logoContainer.innerHTML = `<i class="fas ${escapeHtml(classInfo.logoIcon || 'fa-network-wired')} text-base"></i>`;
+            }
+
+            document.getElementById('classPhotoImg').src = classPhoto.url;
+            document.getElementById('classPhotoCaption').textContent = classPhoto.caption;
+        }
+
+        function renderAnnouncements() {
+            const listEl = document.getElementById('announcementsList');
+            if (!listEl) return;
+
+            if (!appData.announcements.length) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-400 py-4 text-center">Belum ada pengumuman kelas.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = appData.announcements.map(item => `
+                <div class="flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 group">
+                    <button type="button" onclick="toggleAnnouncementDone('${escapeHtml(item.id)}')" class="mt-0.5 w-4 h-4 rounded border ${item.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-zinc-400 dark:border-zinc-600'} flex items-center justify-center shrink-0 text-[10px]">
+                        ${item.done ? '<i class="fas fa-check"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium ${item.done ? 'line-through text-zinc-400' : 'text-zinc-800 dark:text-zinc-200'} leading-snug">${escapeHtml(item.text)}</p>
+                        <span class="font-mono text-[10px] text-zinc-400">${escapeHtml(item.meta || '')}</span>
+                    </div>
+                    <button type="button" onclick="deleteAnnouncement('${escapeHtml(item.id)}')" title="Hapus info" class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-zinc-400 hover:text-rose-500 text-xs transition-opacity">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderMembers() {
+            const grid = document.getElementById('membersGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+            document.getElementById('statTotalMembers').textContent = appData.members.length;
+            document.getElementById('statCoreTeam').textContent = appData.members.filter(m => m.category === 'wali' || m.category === 'pengurus').length;
+            document.getElementById('statPresentToday').textContent = attendanceStore.records.filter(r => r.status === 'hadir').length;
+
+            const filtered = appData.members.filter(m => {
+                const matchCat = currentFilter === 'all' || m.category === currentFilter;
+                const matchText =
+                    (m.name || '').toLowerCase().includes(searchQuery) ||
+                    (m.role || '').toLowerCase().includes(searchQuery) ||
+                    (m.ip || '').toLowerCase().includes(searchQuery) ||
+                    (m.quote || '').toLowerCase().includes(searchQuery);
+                return matchCat && matchText;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(member => {
+                const attRec = getMemberAttendanceRecord(member.id);
+                let attBadge = `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">Belum Absen</span>`;
+                if (attRec) {
+                    if (attRec.status === 'hadir') attBadge = `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">Hadir • ${escapeHtml(attRec.timestamp)}</span>`;
+                    else if (attRec.status === 'izin') attBadge = `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">Izin</span>`;
+                    else attBadge = `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">Sakit</span>`;
+                }
+
+                const igClean = member.ig ? member.ig.replace(/^@+/, '').trim() : '';
+                const safeId = escapeHtml(member.id);
+
+                return `
+                <article class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 overflow-hidden flex flex-col group relative shadow-sm transition-all min-w-0">
+                    ${isEditMode ? `
+                    <div class="absolute top-2.5 right-2.5 z-20 flex gap-1 bg-white/95 dark:bg-zinc-900/95 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow">
+                        <button type="button" onclick="openMemberModal('${safeId}')" class="w-7 h-7 rounded-lg hover:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i class="fas fa-pen text-xs"></i></button>
+                        <button type="button" onclick="confirmDeleteMember('${safeId}')" class="w-7 h-7 rounded-lg hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i class="fas fa-trash text-xs"></i></button>
+                    </div>
+                    ` : ''}
+
+                    <div onclick="openMemberLightbox('${safeId}')" class="relative aspect-square bg-zinc-100 dark:bg-zinc-950 overflow-hidden cursor-zoom-in">
+                        <img src="${escapeHtml(member.photo)}" onerror="this.onerror=null; this.src='https://placehold.co/400x400/18181b/38bdf8?text=SISWA';" alt="${escapeHtml(member.name)}" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/70 text-zinc-200 font-mono text-[10px]">${escapeHtml(member.ip || '192.168.10.x')}</span>
+                    </div>
+
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                                <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">${escapeHtml(member.role)}</span>
+                                ${attBadge}
+                            </div>
+                            <h3 class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white leading-snug">${escapeHtml(member.name)}</h3>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 line-clamp-2">"${escapeHtml(member.quote || '')}"</p>
+                        </div>
+
+                        <div class="pt-3 mt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                            <button type="button" onclick="openCameraAttendanceModal('${safeId}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-sky-600 dark:hover:text-sky-400">
+                                <i class="fas fa-camera text-[11px]"></i> Absen
+                            </button>
+                            <div class="flex items-center gap-3">
+                                ${igClean ? `<a href="https://instagram.com/${encodeURIComponent(igClean)}" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-pink-500 text-sm"><i class="fab fa-instagram"></i></a>` : ''}
+                                <button type="button" onclick="openMemberLightbox('${safeId}')" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">Detail</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function renderMoments() {
+            const grid = document.getElementById('momentsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = appData.moments.map(mom => {
+                const safeId = escapeHtml(mom.id);
+                const momPhotoAttr = escapeHtml(encodeURIComponent(mom.photo || ''));
+                const momTagAttr = escapeHtml(encodeURIComponent(mom.tag || 'Dokumentasi'));
+                const momTitleAttr = escapeHtml(encodeURIComponent(mom.title || 'Dokumentasi Kelas'));
+                return `
+                <article class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden group relative shadow-sm min-w-0">
+                    ${isEditMode ? `
+                    <button type="button" onclick="deleteMoment('${safeId}')" title="Hapus Dokumentasi" class="absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-xl bg-black/75 text-rose-400 hover:bg-rose-600 hover:text-white flex items-center justify-center">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                    ` : ''}
+                    <div onclick="openEncodedLightbox('${momPhotoAttr}', '${momTagAttr}', '${momTitleAttr}', '${escapeHtml(encodeURIComponent('Dokumentasi Kelas'))}')" class="aspect-[16/10] bg-zinc-950 overflow-hidden cursor-zoom-in">
+                        <img src="${escapeHtml(mom.photo)}" onerror="this.onerror=null; this.src='https://placehold.co/800x500/18181b/38bdf8?text=DOKUMENTASI';" alt="${escapeHtml(mom.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                    </div>
+                    <div class="p-4">
+                        <span class="font-mono text-[11px] text-zinc-400">${escapeHtml(mom.tag || 'Dokumentasi')}</span>
+                        <h3 class="font-bold text-sm sm:text-base text-zinc-900 dark:text-white mt-0.5">${escapeHtml(mom.title)}</h3>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function renderAttendanceLog() {
+            const tbody = document.getElementById('attendanceTableBody');
+            const emptyEl = document.getElementById('attendanceEmptyState');
+            const dateLabel = document.getElementById('attendanceDateLabel');
+            const searchQuery = (document.getElementById('attendanceSearchInput')?.value || '').toLowerCase().trim();
+
+            if (dateLabel) dateLabel.textContent = `Tanggal: ${formatIndonesianDate(attendanceStore.dateKey)}`;
+
+            document.getElementById('absenCountHadir').textContent = attendanceStore.records.filter(r => r.status === 'hadir').length;
+            document.getElementById('absenCountIzin').textContent = attendanceStore.records.filter(r => r.status === 'izin').length;
+            document.getElementById('absenCountSakit').textContent = attendanceStore.records.filter(r => r.status === 'sakit').length;
+            document.getElementById('absenCountBelum').textContent = Math.max(0, appData.members.length - attendanceStore.records.filter(r => !String(r.memberId || '').startsWith('custom-')).length);
+
+            const filtered = attendanceStore.records.filter(rec => {
+                const matchStatus = attendanceFilter === 'all' || rec.status === attendanceFilter;
+                const matchSearch = (rec.name || '').toLowerCase().includes(searchQuery) || (rec.nis || '').toLowerCase().includes(searchQuery);
+                return matchStatus && matchSearch;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            tbody.innerHTML = filtered.map(rec => {
+                let pill = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                if (rec.status === 'izin') pill = 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+                else if (rec.status === 'sakit') pill = 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+
+                const rawSnap = rec.snapshot || 'https://placehold.co/120x90/18181b/38bdf8?text=FOTO';
+                const snapSrc = escapeHtml(rawSnap);
+                const snapAttr = escapeHtml(encodeURIComponent(rawSnap));
+                const noteAttr = escapeHtml(encodeURIComponent(rec.note || '-'));
+                const nameAttr = escapeHtml(encodeURIComponent(rec.name || '-'));
+                const badgeAttr = escapeHtml(encodeURIComponent(`Bukti Absensi • ${rec.timestamp || ''}`));
+                return `
+                <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                    <td class="py-2.5 px-4">
+                        <img src="${snapSrc}" onclick="openEncodedLightbox('${snapAttr}', '${noteAttr}', '${nameAttr}', '${badgeAttr}')" alt="Bukti" class="w-12 h-9 rounded-lg object-cover border border-zinc-200 dark:border-zinc-700 cursor-zoom-in">
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <p class="font-semibold text-zinc-900 dark:text-white">${escapeHtml(rec.name)}</p>
+                        <p class="text-[11px] text-zinc-500">${escapeHtml(rec.note || '-')}</p>
+                    </td>
+                    <td class="py-2.5 px-4 font-mono text-xs text-zinc-600 dark:text-zinc-400">${escapeHtml(rec.nis || '-')}</td>
+                    <td class="py-2.5 px-4 font-mono text-xs text-zinc-600 dark:text-zinc-400">${escapeHtml(rec.ip || '-')}</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold uppercase ${pill}">${escapeHtml(rec.status)}</span></td>
+                    <td class="py-2.5 px-4 font-mono text-xs text-zinc-500">${escapeHtml(rec.timestamp)}</td>
+                    <td class="py-2.5 px-4 text-right">
+                        <button type="button" onclick="deleteAttendanceRecord('${escapeHtml(rec.id)}')" class="p-1.5 text-zinc-400 hover:text-rose-500"><i class="fas fa-trash text-xs"></i></button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function renderSchedules() {
+            const pelajaranEl = document.getElementById('content-pelajaran');
+            const piketEl = document.getElementById('content-piket');
+
+            pelajaranEl.innerHTML = appData.schedules.pelajaran.map((d, idx) => `
+                <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-100 dark:border-zinc-800">
+                            <span class="font-bold text-sm text-zinc-900 dark:text-white">${escapeHtml(d.day)}</span>
+                            <span class="font-mono text-[11px] text-zinc-500">${escapeHtml(d.timeRange)}</span>
+                        </div>
+                        <ul class="space-y-2 text-xs">
+                            ${d.items.map(i => `
+                                <li class="flex justify-between gap-2">
+                                    <span class="text-zinc-700 dark:text-zinc-300">${escapeHtml(i.subject)}</span>
+                                    <span class="font-mono text-zinc-400 shrink-0">${escapeHtml(i.time)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    ${isEditMode ? `<button type="button" onclick="openScheduleModal('pelajaran', ${idx})" class="mt-3 w-full py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-sky-600 hover:text-white text-xs font-semibold transition-colors">Edit ${escapeHtml(d.day)}</button>` : ''}
+                </div>
+            `).join('');
+
+            piketEl.innerHTML = appData.schedules.piket.map((d, idx) => `
+                <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-100 dark:border-zinc-800">
+                            <span class="font-bold text-sm text-zinc-900 dark:text-white">${escapeHtml(d.day)}</span>
+                            <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">${escapeHtml(d.code)}</span>
+                        </div>
+                        <ul class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300">
+                            ${d.members.map(m => `<li>• ${escapeHtml(m)}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ${isEditMode ? `<button type="button" onclick="openScheduleModal('piket', ${idx})" class="mt-3 w-full py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-sky-600 hover:text-white text-xs font-semibold transition-colors">Edit ${escapeHtml(d.day)}</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('toggleEditBtn');
+            const btnText = document.getElementById('editBtnText');
+            const banner = document.getElementById('editModeBanner');
+            const badges = document.querySelectorAll('.edit-badge');
+
+            if (isEditMode) {
+                btn.classList.add('bg-amber-500', 'text-zinc-950', 'border-amber-500');
+                btnText.textContent = 'Selesai Edit';
+                banner.classList.remove('hidden');
+                badges.forEach(b => b.classList.remove('hidden'));
+            } else {
+                btn.classList.remove('bg-amber-500', 'text-zinc-950', 'border-amber-500');
+                btnText.textContent = 'Mode Edit';
+                banner.classList.add('hidden');
+                badges.forEach(b => b.classList.add('hidden'));
+            }
+            renderMembers();
+            renderMoments();
+            renderSchedules();
+        }
+
+        function setFilter(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-zinc-900', 'dark:bg-zinc-800', 'text-white');
+                btn.classList.add('text-zinc-600', 'dark:text-zinc-400');
+            });
+            const active = document.getElementById(`filter-${category}`);
+            if (active) {
+                active.classList.add('bg-zinc-900', 'dark:bg-zinc-800', 'text-white');
+                active.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+            }
+            renderMembers();
+        }
+
+        function switchScheduleTab(tab) {
+            const tPel = document.getElementById('tab-pelajaran');
+            const tPik = document.getElementById('tab-piket');
+            const cPel = document.getElementById('content-pelajaran');
+            const cPik = document.getElementById('content-piket');
+
+            if (tab === 'pelajaran') {
+                tPel.classList.add('bg-zinc-900', 'dark:bg-zinc-800', 'text-white');
+                tPel.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+                tPik.classList.remove('bg-zinc-900', 'dark:bg-zinc-800', 'text-white');
+                tPik.classList.add('text-zinc-600', 'dark:text-zinc-400');
+                cPel.classList.remove('hidden'); cPel.classList.add('grid');
+                cPik.classList.add('hidden'); cPik.classList.remove('grid');
+            } else {
+                tPik.classList.add('bg-zinc-900', 'dark:bg-zinc-800', 'text-white');
+                tPik.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+                tPel.classList.remove('bg-zinc-900', 'dark:bg-zinc-800', 'text-white');
+                tPel.classList.add('text-zinc-600', 'dark:text-zinc-400');
+                cPik.classList.remove('hidden'); cPik.classList.add('grid');
+                cPel.classList.add('hidden'); cPel.classList.remove('grid');
+            }
+        }
+
+        function handleUrlInput(urlValue, previewId) {
+            const trimmed = (urlValue || '').trim();
+            uploadedImageTemp[previewId] = trimmed;
+            const el = document.getElementById(previewId);
+            if (el && trimmed) el.src = trimmed;
+        }
+
+        function handleImageUpload(event, previewId, urlInputId = null) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = previewId === 'classPhotoPreview' ? 1200 : 600;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    uploadedImageTemp[previewId] = dataUrl;
+                    const el = document.getElementById(previewId);
+                    if (el) el.src = dataUrl;
+                    if (urlInputId) {
+                        const u = document.getElementById(urlInputId);
+                        if (u) u.value = '';
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        function openLogoModal() {
+            const { classInfo } = appData;
+            document.getElementById('inputClassName').value = classInfo.name;
+            document.getElementById('inputClassSubnet').value = classInfo.subnet || '192.168.10.0/24';
+            document.getElementById('inputClassSlogan').value = classInfo.slogan;
+            document.getElementById('inputHeroSubtitle').value = classInfo.heroSubtitle;
+            document.getElementById('logoFileInput').value = '';
+            tempLogoType = classInfo.logoType || 'icon';
+            tempLogoIcon = classInfo.logoIcon || 'fa-network-wired';
+            uploadedImageTemp['logoPreviewImg'] = classInfo.logoImage || '';
+
+            const urlInput = document.getElementById('logoUrlInput');
+            const prevImg = document.getElementById('logoPreviewImg');
+            if (classInfo.logoImage) {
+                urlInput.value = classInfo.logoImage.startsWith('data:') ? '' : classInfo.logoImage;
+                prevImg.src = classInfo.logoImage;
+            } else {
+                urlInput.value = '';
+                prevImg.src = 'https://placehold.co/100x100/18181b/38bdf8?text=TKJ';
+            }
+            setLogoType(tempLogoType);
+            selectPresetIcon(tempLogoIcon);
+            openModal('logoModal');
+        }
+
+        function setLogoType(type) {
+            tempLogoType = type;
+            const bIcon = document.getElementById('btnLogoIcon');
+            const bImg = document.getElementById('btnLogoImage');
+            const oIcon = document.getElementById('logoIconOptions');
+            const oImg = document.getElementById('logoImageOptions');
+            if (type === 'icon') {
+                bIcon.classList.add('bg-sky-500/10', 'border-sky-500', 'text-sky-600', 'dark:text-sky-400');
+                bImg.classList.remove('bg-sky-500/10', 'border-sky-500', 'text-sky-600', 'dark:text-sky-400');
+                oIcon.classList.remove('hidden'); oImg.classList.add('hidden');
+            } else {
+                bImg.classList.add('bg-sky-500/10', 'border-sky-500', 'text-sky-600', 'dark:text-sky-400');
+                bIcon.classList.remove('bg-sky-500/10', 'border-sky-500', 'text-sky-600', 'dark:text-sky-400');
+                oImg.classList.remove('hidden'); oIcon.classList.add('hidden');
+            }
+        }
+
+        function selectPresetIcon(iconName) {
+            tempLogoIcon = iconName;
+            document.querySelectorAll('.preset-icon-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-600');
+                if (btn.getAttribute('data-icon') === iconName) {
+                    btn.classList.add('bg-sky-600', 'text-white', 'border-sky-600');
+                }
+            });
+        }
+
+        function saveClassIdentity(e) {
+            e.preventDefault();
+            appData.classInfo.name = document.getElementById('inputClassName').value.trim();
+            appData.classInfo.subnet = document.getElementById('inputClassSubnet').value.trim();
+            appData.classInfo.slogan = document.getElementById('inputClassSlogan').value.trim();
+            appData.classInfo.heroSubtitle = document.getElementById('inputHeroSubtitle').value.trim();
+            appData.classInfo.logoType = tempLogoType;
+            appData.classInfo.logoIcon = tempLogoIcon;
+            if (tempLogoType === 'image') {
+                const urlVal = document.getElementById('logoUrlInput').value.trim();
+                appData.classInfo.logoImage = urlVal || uploadedImageTemp['logoPreviewImg'] || '';
+            }
+            saveToStorage();
+            renderHeaderAndHero();
+            closeModal('logoModal');
+            showToast('Identitas & logo kelas disimpan.', 'success');
+        }
+
+        function openClassPhotoModal() {
+            uploadedImageTemp['classPhotoPreview'] = appData.classPhoto.url;
+            document.getElementById('classPhotoPreview').src = appData.classPhoto.url;
+            document.getElementById('inputClassPhotoUrl').value = appData.classPhoto.url.startsWith('data:') ? '' : appData.classPhoto.url;
+            document.getElementById('inputClassPhotoCaption').value = appData.classPhoto.caption;
+            openModal('classPhotoModal');
+        }
+
+        function saveClassPhoto(e) {
+            e.preventDefault();
+            const urlVal = document.getElementById('inputClassPhotoUrl').value.trim();
+            appData.classPhoto.url = urlVal || uploadedImageTemp['classPhotoPreview'] || appData.classPhoto.url;
+            appData.classPhoto.caption = document.getElementById('inputClassPhotoCaption').value.trim();
+            saveToStorage();
+            renderHeaderAndHero();
+            closeModal('classPhotoModal');
+            showToast('Foto satu kelas diperbarui.', 'success');
+        }
+
+        function openMemberModal(memberId = null) {
+            document.getElementById('memberForm').reset();
+            uploadedImageTemp['memberPhotoPreview'] = null;
+            if (memberId) {
+                const m = appData.members.find(x => x.id === memberId);
+                if (!m) return;
+                document.getElementById('memberModalTitle').textContent = 'Edit Data Anggota';
+                document.getElementById('memberId').value = m.id;
+                document.getElementById('memberName').value = m.name;
+                document.getElementById('memberRole').value = m.role;
+                document.getElementById('memberCategory').value = m.category || 'anggota';
+                document.getElementById('memberNis').value = m.nis || '';
+                document.getElementById('memberIp').value = m.ip || '';
+                document.getElementById('memberIg').value = m.ig || '';
+                document.getElementById('memberQuote').value = m.quote || '';
+                document.getElementById('memberPhotoUrl').value = (m.photo && !m.photo.startsWith('data:')) ? m.photo : '';
+                document.getElementById('memberPhotoPreview').src = m.photo;
+                uploadedImageTemp['memberPhotoPreview'] = m.photo;
+            } else {
+                document.getElementById('memberModalTitle').textContent = 'Tambah Anggota Kelas';
+                document.getElementById('memberId').value = '';
+                document.getElementById('memberCategory').value = 'anggota';
+                document.getElementById('memberIp').value = `192.168.10.${appData.members.length + 10}`;
+                document.getElementById('memberPhotoPreview').src = 'https://placehold.co/200x200/18181b/38bdf8?text=FOTO';
+            }
+            openModal('memberModal');
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            const name = document.getElementById('memberName').value.trim();
+            const role = document.getElementById('memberRole').value.trim();
+            const category = document.getElementById('memberCategory').value;
+            const nis = document.getElementById('memberNis').value.trim();
+            const ip = document.getElementById('memberIp').value.trim();
+            const ig = document.getElementById('memberIg').value.replace(/^@+/, '').trim();
+            const quote = document.getElementById('memberQuote').value.trim();
+            const urlVal = document.getElementById('memberPhotoUrl').value.trim();
+            const photo = urlVal || uploadedImageTemp['memberPhotoPreview'] || 'https://placehold.co/400x400/18181b/38bdf8?text=' + encodeURIComponent(name.charAt(0));
+
+            if (id) {
+                const idx = appData.members.findIndex(m => m.id === id);
+                if (idx !== -1) appData.members[idx] = { id, name, role, category, nis, ip, photo, quote, ig };
+                showToast('Data anggota diperbarui.', 'success');
+            } else {
+                appData.members.push({ id: 'm-' + Date.now(), name, role, category, nis, ip, photo, quote, ig });
+                showToast('Anggota baru ditambahkan.', 'success');
+            }
+            saveToStorage();
+            renderMembers();
+            closeModal('memberModal');
+        }
+
+        function confirmDeleteMember(id) {
+            const m = appData.members.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('confirmTitle').textContent = 'Hapus Anggota?';
+            document.getElementById('confirmMessage').textContent = `Hapus ${m.name} dari daftar anggota kelas?`;
+            document.getElementById('confirmActionBtn').onclick = function() {
+                appData.members = appData.members.filter(x => x.id !== id);
+                saveToStorage();
+                renderMembers();
+                closeModal('confirmModal');
+                showToast('Anggota dihapus.', 'info');
+            };
+            openModal('confirmModal');
+        }
+
+        function openMomentModal() {
+            document.getElementById('momentTitleInput').value = '';
+            document.getElementById('momentTagInput').value = '';
+            document.getElementById('momentUrlInput').value = '';
+            document.getElementById('momentFileInput').value = '';
+            document.getElementById('momentPreviewImg').src = 'https://placehold.co/600x340/18181b/38bdf8?text=DOKUMENTASI+TKJ';
+            uploadedImageTemp['momentPreviewImg'] = '';
+            openModal('momentModal');
+        }
+
+        function saveMoment(e) {
+            e.preventDefault();
+            const title = document.getElementById('momentTitleInput').value.trim();
+            const tag = document.getElementById('momentTagInput').value.trim() || 'Dokumentasi Kelas';
+            const urlVal = document.getElementById('momentUrlInput').value.trim();
+            const photo = urlVal || uploadedImageTemp['momentPreviewImg'] || 'https://placehold.co/800x500/18181b/38bdf8?text=DOKUMENTASI';
+
+            appData.moments.unshift({ id: 'mom-' + Date.now(), title, tag, photo });
+            saveToStorage();
+            renderMoments();
+            closeModal('momentModal');
+            showToast('Foto dokumentasi ditambahkan.', 'success');
+        }
+
+        function deleteMoment(id) {
+            appData.moments = appData.moments.filter(m => m.id !== id);
+            saveToStorage();
+            renderMoments();
+            showToast('Dokumentasi dihapus.', 'info');
+        }
+
+        function openAnnouncementModal() {
+            document.getElementById('announcementTextInput').value = '';
+            document.getElementById('announcementMetaInput').value = '';
+            openModal('announcementModal');
+        }
+
+        function saveAnnouncement(e) {
+            e.preventDefault();
+            const text = document.getElementById('announcementTextInput').value.trim();
+            const meta = document.getElementById('announcementMetaInput').value.trim() || 'Info Kelas';
+            appData.announcements.unshift({ id: 'ann-' + Date.now(), text, meta, done: false });
+            saveToStorage();
+            renderAnnouncements();
+            closeModal('announcementModal');
+            showToast('Info kelas ditambahkan.', 'success');
+        }
+
+        function toggleAnnouncementDone(id) {
+            const item = appData.announcements.find(a => a.id === id);
+            if (item) {
+                item.done = !item.done;
+                saveToStorage();
+                renderAnnouncements();
+            }
+        }
+
+        function deleteAnnouncement(id) {
+            appData.announcements = appData.announcements.filter(a => a.id !== id);
+            saveToStorage();
+            renderAnnouncements();
+        }
+
+        function openScheduleModal(type, idx) {
+            document.getElementById('scheduleEditType').value = type;
+            document.getElementById('scheduleEditIndex').value = idx;
+            const timeWrap = document.getElementById('scheduleTimeFieldWrapper');
+            const label = document.getElementById('scheduleItemsLabel');
+            const hint = document.getElementById('scheduleItemsHint');
+            const textarea = document.getElementById('scheduleItemsTextarea');
+
+            if (type === 'pelajaran') {
+                const d = appData.schedules.pelajaran[idx];
+                document.getElementById('scheduleModalTitle').textContent = `Edit Jadwal ${d.day}`;
+                timeWrap.classList.remove('hidden');
+                document.getElementById('scheduleTimeInput').value = d.timeRange;
+                label.textContent = 'Mata Pelajaran | Jam';
+                hint.textContent = 'Pisahkan nama mapel dan jam dengan tanda "|"';
+                textarea.value = d.items.map(i => `${i.subject} | ${i.time}`).join('\n');
+            } else {
+                const d = appData.schedules.piket[idx];
+                document.getElementById('scheduleModalTitle').textContent = `Edit Piket ${d.day}`;
+                timeWrap.classList.add('hidden');
+                label.textContent = 'Daftar Petugas Piket';
+                hint.textContent = 'Satu nama/tugas per baris';
+                textarea.value = d.members.join('\n');
+            }
+            openModal('scheduleModal');
+        }
+
+        function saveScheduleDay(e) {
+            e.preventDefault();
+            const type = document.getElementById('scheduleEditType').value;
+            const idx = parseInt(document.getElementById('scheduleEditIndex').value, 10);
+            const lines = document.getElementById('scheduleItemsTextarea').value.split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return;
+
+            if (type === 'pelajaran') {
+                appData.schedules.pelajaran[idx].timeRange = document.getElementById('scheduleTimeInput').value.trim();
+                appData.schedules.pelajaran[idx].items = lines.map(l => {
+                    const [sub, tm] = l.split('|');
+                    return { subject: (sub || '').trim(), time: (tm || '-').trim() };
+                });
+            } else {
+                appData.schedules.piket[idx].members = lines;
+            }
+            saveToStorage();
+            renderSchedules();
+            closeModal('scheduleModal');
+            showToast('Jadwal diperbarui.', 'success');
+        }
+
+        function openClassPhotoLightbox() {
+            openLightbox(appData.classPhoto.url, appData.classPhoto.caption, appData.classInfo.name, 'Foto Satu Kelas', appData.classInfo.subnet);
+        }
+
+        function openMemberLightbox(id) {
+            const m = appData.members.find(x => x.id === id);
+            if (!m) return;
+            openLightbox(m.photo, m.quote, m.name, m.role, m.ip, m.ig || '');
+        }
+
+        function openEncodedLightbox(encodedSrc, encodedDesc, encodedTitle, encodedBadge = '', encodedIp = '', encodedIg = '') {
+            const safeDecode = (val) => {
+                try { return decodeURIComponent(val || ''); } catch (e) { return val || ''; }
+            };
+            openLightbox(
+                safeDecode(encodedSrc),
+                safeDecode(encodedDesc),
+                safeDecode(encodedTitle),
+                safeDecode(encodedBadge) || 'Foto',
+                safeDecode(encodedIp),
+                safeDecode(encodedIg)
+            );
+        }
+
+        function openLightbox(src, desc, title, badge = 'Foto', ip = '', ig = '') {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxTitle').textContent = title;
+            document.getElementById('lightboxDesc').textContent = desc || '';
+            document.getElementById('lightboxBadge').textContent = badge;
+            const ipEl = document.getElementById('lightboxIpBadge');
+            if (ip) { ipEl.textContent = ip; ipEl.classList.remove('hidden'); }
+            else ipEl.classList.add('hidden');
+
+            const igClean = (ig || '').replace(/^@+/, '').trim();
+            const igLink = document.getElementById('lightboxIgLink');
+            if (igClean) {
+                igLink.href = `https://instagram.com/${encodeURIComponent(igClean)}`;
+                document.getElementById('lightboxIgText').textContent = `@${igClean}`;
+                igLink.classList.remove('hidden'); igLink.classList.add('inline-flex');
+            } else {
+                igLink.classList.add('hidden'); igLink.classList.remove('inline-flex');
+            }
+            openModal('lightboxModal');
+        }
+
+        function openResetModal() {
+            document.getElementById('confirmTitle').textContent = 'Reset Semua Data?';
+            document.getElementById('confirmMessage').textContent = 'Kembalikan seluruh data foto, anggota, jadwal, dan absensi ke pengaturan awal?';
+            document.getElementById('confirmActionBtn').onclick = function() {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                    localStorage.removeItem(ATTENDANCE_KEY);
+                    localStorage.removeItem(BACKUP_KEY);
+                } catch (e) {}
+                appData = cloneDefaultData();
+                attendanceStore = { dateKey: getTodayDateKey(), records: [] };
+                writeAutoBackupSnapshot();
+                savePortalToCloud();
+                saveAttendanceToCloud();
+                renderAll();
+                closeModal('confirmModal');
+                showToast('Data berhasil direset.', 'success');
+            };
+            openModal('confirmModal');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-zinc-900 text-zinc-100 border border-zinc-700'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium animate-fade-up pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        // Ekspos fungsi ke window karena script menggunakan type="module"
+        Object.assign(window, {
+            toggleTheme,
+            exportBackupJSON,
+            openCameraAttendanceModal,
+            closeCameraAttendanceModal,
+            onSelectAttendanceMember,
+            startCameraStream,
+            captureCameraSnapshot,
+            generateSimulatedSnapshot,
+            handleAttendanceFallbackUpload,
+            submitCameraAttendance,
+            setAttendanceFilter,
+            deleteAttendanceRecord,
+            exportAttendanceCSV,
+            toggleEditMode,
+            setFilter,
+            renderMembers,
+            renderAttendanceLog,
+            switchScheduleTab,
+            handleUrlInput,
+            handleImageUpload,
+            openModal,
+            closeModal,
+            openLogoModal,
+            setLogoType,
+            selectPresetIcon,
+            saveClassIdentity,
+            openClassPhotoModal,
+            saveClassPhoto,
+            openMemberModal,
+            saveMember,
+            confirmDeleteMember,
+            openMomentModal,
+            saveMoment,
+            deleteMoment,
+            openAnnouncementModal,
+            saveAnnouncement,
+            toggleAnnouncementDone,
+            deleteAnnouncement,
+            openScheduleModal,
+            saveScheduleDay,
+            openClassPhotoLightbox,
+            openMemberLightbox,
+            openEncodedLightbox,
+            openLightbox,
+            openResetModal
+        });
+    </script>
+</body>
+</html>
